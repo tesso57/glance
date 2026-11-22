@@ -1,7 +1,7 @@
 function mountComponentMap(data, dom, { openChart, openWorkflow, sourceButton, attachCamera }) {
   if (!data.components?.length) return;
   const { byId, el, button, details, prose, graph, showSection } = dom;
-  showSection("architecture", "全体図");
+  showSection("architecture", "Overview");
   const svg = graph(data.layouts.map);
   const panel = byId("inspector");
   const viewport = byId("viewport");
@@ -32,7 +32,7 @@ function mountComponentMap(data, dom, { openChart, openWorkflow, sourceButton, a
       return { id, connector: svg.getElementById("owner_" + chart.key + "_" + id) };
     });
     branches.push({ shape, owners });
-    svgButton(shape, chart.title + "の状態図を開く", () => openChart(chart));
+    svgButton(shape, chart.title + ": open state diagram", () => openChart(chart));
   }
 
   const openDetails = new Map();
@@ -67,8 +67,8 @@ function mountComponentMap(data, dom, { openChart, openWorkflow, sourceButton, a
     panel.hidden = openDetails.size === 0;
     collapse.hidden = panel.hidden;
     byId("chart-legend").hidden = !hasVisibleChart;
-    byId("mapstats").textContent = nodes.size + " コンポーネント · " + visibleEdges + " 接続" +
-      (openDetails.size ? " · " + openDetails.size + " 件を展開中" : "");
+    byId("mapstats").textContent = "Components: " + nodes.size + " · Visible connections: " + visibleEdges +
+      (openDetails.size ? " · " + openDetails.size + " expanded" : "");
   }
 
   function makeDetail(node) {
@@ -77,7 +77,7 @@ function mountComponentMap(data, dom, { openChart, openWorkflow, sourceButton, a
     const header = el("div", undefined, "component-heading");
     const title = el("h3", node.label);
     if (node.group) title.append(el("small", node.group));
-    header.append(title, button("たたむ", () => close(node), "small"));
+    header.append(title, button("Collapse", () => close(node), "small"));
     article.append(header);
     if (node.description) article.append(prose("p", node.description));
 
@@ -87,8 +87,8 @@ function mountComponentMap(data, dom, { openChart, openWorkflow, sourceButton, a
       for (const item of items) tags.append(makeButton(item));
       article.append(el("h4", heading), tags);
     }
-    addTags("担当する状態図", node.charts, chart => button(chart.title, () => openChart(chart), "charttag"));
-    addTags("関連する業務", node.workflows, flow => button(flow.label, () => openWorkflow(flow), "flowtag"));
+    addTags("State diagrams", node.charts, chart => button(chart.title, () => openChart(chart), "charttag"));
+    addTags("Related workflows", node.workflows, flow => button(flow.label, () => openWorkflow(flow), "flowtag"));
 
     const groups = [];
     function addConnections(heading, connections, otherEnd, arrow) {
@@ -101,7 +101,7 @@ function mountComponentMap(data, dom, { openChart, openWorkflow, sourceButton, a
         row.append(button(arrow + other.label, () => locate(other.id)),
           el("span", [edge.label, edge.context].filter(Boolean).join(" · ")));
         if (edge.sources?.length) {
-          const refs = details("実装の根拠", "edgefact");
+          const refs = details("Implementation evidence", "edgefact");
           refs.append(...edge.sources.map(sourceButton));
           row.append(refs);
         }
@@ -111,8 +111,8 @@ function mountComponentMap(data, dom, { openChart, openWorkflow, sourceButton, a
       groups.push({ heading, list, rows });
       article.append(list);
     }
-    addConnections("このコンポーネントから", node.outgoing, "to", "→ ");
-    addConnections("このコンポーネントへ", node.incoming, "from", "← ");
+    addConnections("Outgoing connections", node.outgoing, "to", "→ ");
+    addConnections("Incoming connections", node.incoming, "from", "← ");
 
     function applyLayers() {
       for (const { heading, list, rows } of groups) {
@@ -122,7 +122,7 @@ function mountComponentMap(data, dom, { openChart, openWorkflow, sourceButton, a
           if (!row.hidden) visible++;
         }
         list.hidden = visible === 0;
-        list.firstElementChild.textContent = heading + "（" + visible + "）";
+        list.firstElementChild.textContent = heading + " (" + visible + ")";
       }
     }
     function revealEdge(index) {
@@ -180,9 +180,9 @@ function mountComponentMap(data, dom, { openChart, openWorkflow, sourceButton, a
     edge.shape.addEventListener("click", () => open(from).revealEdge(edge.index));
   }
   const layers = [
-    ["runtime", "呼び出し・データ", "実線は利用側 → 依存先"],
-    ["event", "イベント", "破線はイベントの送達方向"],
-    ["build", "ビルド依存", "点線はビルド時の依存先"],
+    ["runtime", "Calls and data", "Solid lines point from consumer to dependency"],
+    ["event", "Events", "Dashed lines show the direction of event delivery"],
+    ["build", "Build dependencies", "Dotted lines point to build-time dependencies"],
   ];
   const kinds = new Set(edges.map(edge => edge.kind));
   const directions = [];
@@ -198,8 +198,8 @@ function mountComponentMap(data, dom, { openChart, openWorkflow, sourceButton, a
     byId("layers").append(option);
     directions.push(direction);
   }
-  byId("directions").textContent = directions.join("、");
-  byId("count").textContent = nodes.size + " コンポーネント · " + edges.length + " 接続";
+  byId("directions").textContent = directions.join(", ");
+  byId("count").textContent = "Components: " + nodes.size + " · Connections: " + edges.length;
   picker.onchange = () => {
     if (picker.value) locate(picker.value);
     picker.value = "";

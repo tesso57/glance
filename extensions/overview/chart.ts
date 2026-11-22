@@ -36,11 +36,11 @@ export function readChart(source: string, heading?: string): StateChart {
       else if (title[1].length <= level) level = 0;
     }
     if (matches !== 1 || blocks.length !== 1 || capture) {
-      throw new Error(`見出し「${heading}」には一意の Mermaid ブロックが必要です。`);
+      throw new Error(`Heading “${heading}” must contain exactly one Mermaid block.`);
     }
     code = blocks[0];
   }
-  if (code[0]?.trim() !== "stateDiagram-v2") throw new Error("stateDiagram-v2 の図を指定してください。");
+  if (code[0]?.trim() !== "stateDiagram-v2") throw new Error("Expected a stateDiagram-v2 diagram.");
   const states = new Map<string, string>();
   const initial: string[] = [], final: string[] = [];
   const transitions: StateChart["transitions"] = [];
@@ -49,15 +49,15 @@ export function readChart(source: string, heading?: string): StateChart {
     if (!line || line.startsWith("%%")) continue;
     const state = /^([A-Za-z_]\w*)\s*:\s*(.+)$/.exec(line);
     if (state) {
-      if (states.has(state[1])) throw new Error(`状態 ${state[1]} が重複しています。`);
+      if (states.has(state[1])) throw new Error(`Duplicate state: ${state[1]}.`);
       states.set(state[1], label(state[2]));
       continue;
     }
     const edge = /^(\[\*\]|[A-Za-z_]\w*)\s+-->\s+(\[\*\]|[A-Za-z_]\w*)(?:\s*:\s*(.+))?$/.exec(line);
-    if (!edge) throw new Error(`対応していない状態図の記法です（${line}）`);
+    if (!edge) throw new Error(`Unsupported state diagram syntax: ${line}`);
     const [, from, to, action] = edge;
     if (from === "[*]" || to === "[*]") {
-      if (from === to || action) throw new Error(`対応していない始点・終点です（${line}）`);
+      if (from === to || action) throw new Error(`Unsupported start or end transition: ${line}`);
       if (from === "[*]") initial.push(to);
       else final.push(from);
     } else {
@@ -65,8 +65,8 @@ export function readChart(source: string, heading?: string): StateChart {
     }
   }
   for (const key of [...initial, ...final, ...transitions.flatMap(e => [e.from, e.to])]) {
-    if (!states.has(key)) throw new Error(`状態 ${key} の宣言がありません。`);
+    if (!states.has(key)) throw new Error(`Undeclared state: ${key}.`);
   }
-  if (!states.size) throw new Error("状態の宣言がありません。");
+  if (!states.size) throw new Error("No states declared.");
   return { states: Array.from(states, ([id, label]) => ({ id, label })), initial, final, transitions };
 }

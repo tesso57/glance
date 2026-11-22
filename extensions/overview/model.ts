@@ -58,7 +58,7 @@ export type Source = NonNullable<Dependency["sources"]>[number];
 function unique(keys: string[], field: string): Set<string> {
   const result = new Set<string>();
   for (const key of keys) {
-    if (result.has(key)) throw new Error(`${field} の値が重複しています（${key}）`);
+    if (result.has(key)) throw new Error(`Duplicate value in ${field}: ${key}`);
     result.add(key);
   }
   return result;
@@ -66,7 +66,7 @@ function unique(keys: string[], field: string): Set<string> {
 
 function requireKeys(keys: string[], allowed: Set<string>, field: string) {
   for (const key of keys) {
-    if (!allowed.has(key)) throw new Error(`${field} の参照先がありません（${key}）`);
+    if (!allowed.has(key)) throw new Error(`Unknown reference in ${field}: ${key}`);
   }
 }
 
@@ -82,7 +82,7 @@ export function parseOverview(json: string): Overview {
   unique(workflows.map(w => w.id), "workflows.id");
   const terms = unique((data.terms ?? []).map(t => t.label), "terms.label");
   if (!components.size && !workflows.some(w => w.charts?.length)) {
-    throw new Error("components または workflows[].charts に表示する対象を指定してください。");
+    throw new Error("Specify components or workflows[].charts to display.");
   }
   for (const dep of data.dependencies ?? []) requireKeys([dep.from, dep.to], components, "dependencies");
   for (const flow of workflows) {
@@ -92,7 +92,7 @@ export function parseOverview(json: string): Overview {
   }
   for (const table of data.verification?.tables ?? []) {
     if (table.rows.some(row => row.length !== table.columns.length)) {
-      throw new Error(`「${table.title}」の列数と行の値の数が一致しません。`);
+      throw new Error(`A row in “${table.title}” does not match the number of columns.`);
     }
   }
   return data;

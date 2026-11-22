@@ -39,13 +39,13 @@ test("actual TLC checks and renders a model, and reports a violating invariant",
     await writeFile(path, spec.replace("====", 'NeverDone == status # "done"\n===='));
     const fail = await runTlc(dir, { graph: true });
     assert.equal(fail.complete, false);
-    assert.match(fail.text, /性質違反/);
+    assert.match(fail.text, /violation/);
     assert.ok(fail.trace, fail.text);
     assert.equal(fail.trace.kind, "invariant");
     assert.equal(fail.trace.property, "NeverDone");
     assert.match(traceToMermaid(fail.trace), /\[\*\] --> t1/);
     await mock.runCommand("glance", "check");
-    assert.match(String(mock.messages[2].message.content), /反例の経路/);
+    assert.match(String(mock.messages[2].message.content), /counterexample path/);
     assert.match(String(mock.messages[2].message.content), /INVARIANT NeverDone/);
   } finally { await rm(dir, { recursive: true, force: true }); }
 });

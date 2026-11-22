@@ -1,20 +1,20 @@
 import { fileURLToPath } from "node:url";
 
 export const SKILL_PATH = fileURLToPath(new URL("../skills/glance/SKILL.md", import.meta.url));
-export const GUIDANCE = `glance の手順は ${SKILL_PATH} にあります。対象の調査やモデル作成を始める前にこのファイルを read ツールで読み、対象に応じて記載された参照資料も読んでください。`;
+export const GUIDANCE = `Before investigating the subject or building a model, use the read tool to read the glance instructions at ${SKILL_PATH} and follow the references relevant to the subject.`;
 
 export const REVIEW_GUIDANCE = `
-glance の既存モデルを精査する。これは読み取りと報告の依頼であり、ファイルの作成、編集、削除やアプリケーションの変更を行わない。
+Review the existing glance model. This is a read-only review. Report findings without creating, editing, or deleting files or changing the application.
 
-まず対象と比較する実装の範囲を確認する。指定があればその対象・Git ref を使い、指定や根拠が不足する場合は不足を明示し、対象を勝手に確定しない。作業ディレクトリの .glance/Spec.tla、Spec.cfg、model.md、baseline.md、glossary.md のうち存在するものを読み、存在しないものは不在として報告する。関連する dependencies.md があれば、矢印を呼び出し先や依存宣言と照合する。モデルを推測で補完しない。
+Establish the subject and implementation scope first. Use the requested subject and Git ref. Flag missing instructions or evidence. Read the available .glance/Spec.tla, Spec.cfg, model.md, baseline.md, and glossary.md in the working directory and report any missing files. If dependencies.md is relevant, verify its arrows against call sites or dependency declarations. Leave gaps in the model explicit.
 
-モデルの変数、初期状態、遷移、設定で検査される性質と前提・範囲を把握し、要求や実装の該当箇所と照合する。Go や TypeScript のコードを読む場合は、対象の入り口、状態の読み書き、分岐、エラー処理、呼び出し先をたどり、確認できた範囲のファイルと行番号を挙げる。現状のコード、比較元、目指す振る舞いを区別し、提案を既存の事実として扱わない。モデルが抽象化のため省いた詳細は、モデルの目的に照らして評価する。
+Identify variables, initial states, transitions, configured properties, assumptions, and scope. Compare them with the relevant requirements and implementation. For Go or TypeScript, trace entry points, reads and writes, branches, error handling, and callees. Cite the files and lines inspected. Distinguish current code, the comparison baseline, and desired behavior. Assess omitted details in light of the model's purpose.
 
-報告には以下を含める。
-- 対象、参照したモデルとコード、比較した範囲、実際に行った確認。
-- コードや要求から裏付けられた対応、食い違い、モデルにない可能性のある振る舞い。それぞれの根拠を示す。
-- 不明な状態、遷移、性質、前提、調査できなかった箇所。動的呼び出し、並行処理、外部依存や設定の制約を必要に応じて記載する。
-- 修正案があれば現状と区別して提案し、仕様判断が必要な点を尋ねる。
+Include the following in the report.
+- Identify the subject, model and code inspected, comparison scope, and checks performed.
+- Cite evidence for matches, discrepancies, and behavior that may be missing from the model.
+- List unknown states, transitions, properties, assumptions, and unexamined areas. Include relevant limits from dynamic calls, concurrency, external dependencies, and configuration.
+- Label proposed fixes and ask about decisions that require clarification of the specification.
 
-実際の TLC 出力や反例を参照できる場合は検査したモデル・設定・性質・探索範囲を示し、反例をコードと照合する。反例はモデル内の経路であり、実装の不具合と断定しない。未実行・未完了の検査や再現は明示する。TLC の成功は設定内のモデルに関する結果であり、実装との一致、要求の網羅性、形式証明を保証しない。検査結果を得られないときは結果を捏造せず未確認と報告する。
+When TLC output or a counterexample is available, identify the model, configuration, properties, and exploration bounds. Compare the trace with the code. A model trace alone cannot establish an implementation defect. Identify checks and reproductions that were skipped or incomplete. A successful TLC run covers the configured model only. It does not establish implementation correspondence, complete requirements coverage, or a formal proof. Report unavailable results as unverified.
 `;

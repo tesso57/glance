@@ -18,8 +18,8 @@ test("installer hash validation is separate from resolving an explicit path", as
     await verifyJar(path, sha);
     await assert.rejects(verifyJar(path), /SHA-256/);
     assert.deepEqual(await resolveTlcJar(dir, { GLANCE_TLA2TOOLS_JAR: "wrong.jar", XDG_CACHE_HOME: dir }), { path, source: "override" });
-    await assert.rejects(resolveTlcJar(dir, { GLANCE_TLA2TOOLS_JAR: "missing.jar", XDG_CACHE_HOME: dir }), /ありません/);
-    await assert.rejects(resolveTlcJar(dir, { XDG_CACHE_HOME: dir }), /インストーラ/);
+    await assert.rejects(resolveTlcJar(dir, { GLANCE_TLA2TOOLS_JAR: "missing.jar", XDG_CACHE_HOME: dir }), /is missing/);
+    await assert.rejects(resolveTlcJar(dir, { XDG_CACHE_HOME: dir }), /installer/);
     assert.throws(() => tlcCachePath({ XDG_CACHE_HOME: "relative" }), /absolute/);
   } finally { await rm(dir, { recursive: true, force: true }); }
 });

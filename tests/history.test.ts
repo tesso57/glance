@@ -31,7 +31,7 @@ test("save keeps the original files and dates across sessions, including config-
   const spec = Buffer.from("VARIABLE 状態\r\n");
   await writeFile(join(dir, "Spec.tla"), spec);
   await first.runCommand("glance", "save");
-  assert.match(first.notifications.at(-1)!.message, /両方/);
+  assert.match(first.notifications.at(-1)!.message, /both/);
   assert.deepEqual(await readdir(dir), ["Spec.tla"]);
   await writeFile(join(dir, "Spec.cfg"), "CONSTANT Fail = TRUE\n");
   await first.runCommand("glance", "save");
@@ -52,7 +52,7 @@ test("save keeps the original files and dates across sessions, including config-
   await second.runCommand("glance", "history");
   const shown = String(second.messages[0].message.content);
   assert.ok(shown.includes(entries[0].addedAt));
-  assert.match(shown, /v2 .*変更: Spec.cfg\n/);
+  assert.match(shown, /v2 .*Changed: Spec.cfg\n/);
   assert.equal(second.userMessages.length, 0);
   await second.runCommand("glance", "diff v99");
   assert.equal(second.userMessages.length, 0);
@@ -66,7 +66,7 @@ test("simultaneous saves publish one complete revision", async t => {
   await writeFile(join(dir, "Spec.cfg"), "a");
   const sessions = Array.from({ length: 5 }, newSession);
   await Promise.all(sessions.map(mock => mock.runCommand("glance", "save")));
-  for (const mock of sessions) assert.match(mock.notifications.at(-1)!.message, /現在のモデルは v1/);
+  for (const mock of sessions) assert.match(mock.notifications.at(-1)!.message, /Current model revision: v1/);
   assert.deepEqual((await listRevisions(cwd)).map(e => e.id), ["v1"]);
   assert.deepEqual(await readdir(join(dir, "history")), ["v1"]);
 });
@@ -148,7 +148,7 @@ test("list reads eight at a time and omits a revision saved after enumeration", 
     saving = true;
     const writer = newSession();
     await writer.runCommand("glance", "save");
-    assert.match(writer.notifications.at(-1)!.message, /現在のモデルは v11/);
+    assert.match(writer.notifications.at(-1)!.message, /Current model revision: v11/);
     assert.deepEqual(reads, ids.slice(0, 8));
   } finally {
     saving = false;
@@ -180,7 +180,7 @@ test("list rejects with the first error in numeric order and skips the next batc
   });
 
   const rejected = assert.rejects(listRevisions(cwd), {
-    message: `履歴のメタデータを読み取れません: ${earlierPath}`,
+    message: `Could not read history metadata: ${earlierPath}`,
   });
   try {
     await Promise.race([later.opened, rejected]);

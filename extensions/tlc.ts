@@ -74,14 +74,14 @@ export async function runTlc(cwd: string, options: { graph?: boolean; resolveJar
   const spec = join(dir, "Spec.tla");
   const config = join(dir, "Spec.cfg");
   for (const file of [spec, config]) {
-    try { await access(file); } catch { return { text: `TLC を実行できません: ${file} がありません。モデルと設定を用意してください。` }; }
+    try { await access(file); } catch { return { text: `Cannot run TLC: ${file} is missing. Provide the model and configuration.` }; }
   }
   let jar: TlcJar;
   try { jar = await (options.resolveJar ?? resolveTlcJar)(cwd); }
-  catch (error) { return { text: `TLC を実行できません: ${error instanceof Error ? error.message : String(error)}` }; }
+  catch (error) { return { text: `Cannot run TLC: ${error instanceof Error ? error.message : String(error)}` }; }
   let meta: string;
   try { meta = await mkdtemp(join(tmpdir(), "glance-tlc-")); }
-  catch (error) { return { text: `TLC の一時領域を作成できません: ${String(error)}` }; }
+  catch (error) { return { text: `Could not create a temporary directory for TLC: ${String(error)}` }; }
   try {
     return await new Promise((resolveResult) => {
       let head = "", tail = "", total = 0;
@@ -108,25 +108,25 @@ export async function runTlc(cwd: string, options: { graph?: boolean; resolveJar
       child.on("close", async (code, signal) => {
         clearTimeout(timer);
         const truncated = total > OUTPUT_LIMIT;
-        const output = truncated ? `${head}\n[中間の出力は省略されました]\n${tail}` : tail;
+        const output = truncated ? `${head}\n[Intermediate output omitted]\n${tail}` : tail;
         const success = code === 0 && output.includes("Model checking completed. No error has been found.") && !truncated;
         const violation = /(?:Invariant .* is violated|Deadlock reached|Temporal properties were violated)/i.test(output);
         const trace = !timedOut && !signal && !launchError ? (parseTlcTrace(tail, output) ?? (!truncated ? undefined : parseTlcTrace(head, output))) : undefined;
-        const status = launchError ? `起動失敗: ${launchError}`
-          : timedOut ? "時間切れ: 検査は完了していません"
-          : signal ? `中断: ${signal}`
-          : success ? "モデル検査完了: TLC はエラーを検出しませんでした"
-          : trace?.kind === "invariant" ? `性質違反: 不変条件 ${trace.property}（モデル上の反例）`
-          : trace?.kind === "deadlock" ? "デッドロックを検出しました（モデル上の反例）"
-          : trace?.kind === "temporal" ? "性質違反: 時間的性質（モデル上の反例）"
-          : violation ? "性質違反またはデッドロックの可能性: TLC の出力を確認してください"
-          : `検査失敗または結果不明 (終了コード: ${code})`;
+        const status = launchError ? `Launch failed: ${launchError}`
+          : timedOut ? "Timed out: the check did not finish"
+          : signal ? `Interrupted: ${signal}`
+          : success ? "Model check complete: TLC found no errors"
+          : trace?.kind === "invariant" ? `Invariant violation: ${trace.property} (model counterexample)`
+          : trace?.kind === "deadlock" ? "Deadlock detected (model counterexample)"
+          : trace?.kind === "temporal" ? "Temporal property violation (model counterexample)"
+          : violation ? "Possible property violation or deadlock: check the TLC output"
+          : `Check failed or result unknown (exit code: ${code})`;
         let dot: string | undefined;
         if (options.graph) {
           try { dot = await readFile(dotPath, "utf8"); } catch {}
         }
-        const jarInfo = jar.source === "cache" ? `TLA+ Tools キャッシュ: v${TLC_LOCK.version}（実行時の照合なし）` : "指定 JAR（バージョン未確認）";
-        resolveResult({ text: `${status}\n${jarInfo}: ${jar.path}\n対象: ${spec}\n設定: ${config}\nこの設定で指定したモデルの検査結果であり、実装の正しさや形式証明を意味しません。\n\n${output}${truncated ? "\n[出力は上限で切り詰められました]" : ""}`, dot, complete: success, trace });
+        const jarInfo = jar.source === "cache" ? `TLA+ Tools cache: v${TLC_LOCK.version} (not verified at runtime)` : "Specified JAR (version unverified)";
+        resolveResult({ text: `${status}\n${jarInfo}: ${jar.path}\nModel: ${spec}\nConfiguration: ${config}\nThis result applies to the configured model. It does not establish implementation correctness or constitute a formal proof.\n\n${output}${truncated ? "\n[Output truncated at the size limit]" : ""}`, dot, complete: success, trace });
       });
     });
   } finally {

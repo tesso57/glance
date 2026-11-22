@@ -20,11 +20,11 @@ function svg(lines: string[], graph = graphStyle): Promise<string> {
   return new Promise((resolve, reject) => {
     const dot = execFile("dot", ["-Tsvg"], { encoding: "utf8", timeout: 30_000, maxBuffer: 32 * 1024 * 1024 }, (error, out) => {
       if (error) {
-        reject(error.code === "ENOENT" ? new Error("図の生成には Graphviz の dot が必要です。PATH に追加してください。") : error);
+        reject(error.code === "ENOENT" ? new Error("Generating diagrams requires Graphviz. Add dot to PATH.") : error);
         return;
       }
       const start = out.indexOf("<svg ");
-      if (start < 0) { reject(new Error("Graphviz の SVG 出力がありません。")); return; }
+      if (start < 0) { reject(new Error("Graphviz produced no SVG output.")); return; }
       resolve(out.slice(start).replace(/<!--[\s\S]*?-->/g, "").trim());
     });
     dot.stdin?.on("error", err => { if ((err as NodeJS.ErrnoException).code !== "EPIPE") reject(err); });
@@ -83,7 +83,7 @@ export async function layoutOverview(data: Overview, charts: Chart[]) {
   const figures: Record<string, string> = {};
   const combined: string[] = [];
   if (components.length) {
-    combined.push('subgraph cluster_components { id="region-components"; label="コンポーネントの依存関係"; color="#99ada5"; bgcolor="#f1f6f2";', ...componentLines(components, deps, colors, false), "}");
+    combined.push('subgraph cluster_components { id="region-components"; label="Component dependencies"; color="#99ada5"; bgcolor="#f1f6f2";', ...componentLines(components, deps, colors, false), "}");
   }
   for (const chart of charts) {
     const lines = stateLines(chart);

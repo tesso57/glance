@@ -34,10 +34,10 @@ test("reads glance Mermaid by heading, preserving every initial, final, loop and
   assert.equal(actual.states[0].label, 'status = "済"');
   assert.equal(actual.states[1].label, 'next\nvalue');
   assert.deepEqual(actual.transitions, [{ from: "a", to: "b", label: "Save" }, { from: "b", to: "b", label: "" }]);
-  assert.throws(() => readChart(md + "\n" + md, "Lifecycle"), /一意/);
+  assert.throws(() => readChart(md + "\n" + md, "Lifecycle"), /exactly one Mermaid block/);
   assert.throws(() => readChart(code + "\na --> missing"), /missing/);
   assert.throws(() => readChart(md, "Unknown"), /Unknown/);
-  assert.throws(() => readChart(code + "\nstate X {"), /記法/);
+  assert.throws(() => readChart(code + "\nstate X {"), /syntax/);
 });
 
 test("Pi renders the example deterministically and failed updates preserve the last report", { skip: !hasDot && "Graphviz dot required" }, async t => {
@@ -63,7 +63,7 @@ test("Pi renders the example deterministically and failed updates preserve the l
   assert.ok(data.layouts.map.includes('id="node_isolated"'));
   assert.ok(data.layouts.map.includes('id="chart_c0"'));
   assert.ok(data.layouts.map.includes('id="owner_c0_todo"'));
-  assert.ok(data.layouts.map.includes("TODO を開始・完了する"));
+  assert.ok(data.layouts.map.includes("Start or complete a task"));
   assert.ok(!data.layouts.map.includes('id="owner_c0_list"'));
   assert.ok(data.layouts.unified.includes("<title>cluster_c0</title>"));
   assert.match(data.excerpts[".glance/Spec.tla#7"].snippet, /Complete ==/);
@@ -93,7 +93,7 @@ test("chart-only workspaces render without verification or invented components",
   await symlink(join(cwd, "outside.mmd"), join(dir, "outside.mmd"));
   manifest.workflows[0].charts[0].file = "outside.mmd";
   await writeFile(join(dir, "overview.json"), JSON.stringify(manifest));
-  await assert.rejects(generateOverview(cwd), /作業領域の外/);
+  await assert.rejects(generateOverview(cwd), /outside the workspace/);
 });
 
 test("initialization asks Pi for the manifest and rendering a missing manifest explains the next command", async t => {

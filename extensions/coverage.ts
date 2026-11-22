@@ -7,16 +7,16 @@ export function formatTlcScope(config: string, truncated = false): string {
   let longestRun = 0;
   for (const match of config.matchAll(/`+/g)) longestRun = Math.max(longestRun, match[0].length);
   const fence = "`".repeat(Math.max(3, longestRun + 1));
-  const body = config || "(空の設定ファイル)";
+  const body = config || "(empty configuration file)";
   return [
-    "TLC の設定（Spec.cfg の原文）:",
-    "検査する性質や定数の値、探索の制約はモデルとこの設定に依存します。設定の記載だけでは検査が実行・完了したことや、他の値や条件が検査されたことは分かりません。TLC の結果も確認してください。",
-    "これは表示時に読み取った内容であり、実行中のファイル変更がある場合、TLC が読み取った内容と異なる可能性があります。",
+    "TLC configuration (contents of Spec.cfg):",
+    "The model and configuration determine the properties, constants, and exploration bounds. Consult the TLC result to see whether the check ran and finished. Other values and conditions may be unexplored.",
+    "This configuration was read for display. If the file changed during the run, TLC may have read a different version.",
     "",
     `${fence}text`,
     body,
     fence,
-    ...(truncated ? ["[設定が長いため先頭 64 KiB のみ表示しています。残りも確認してください。]"] : []),
+    ...(truncated ? ["[Showing only the first 64 KiB of the configuration. Check the file for the remainder.]"] : []),
   ].join("\n");
 }
 
@@ -38,6 +38,6 @@ export async function summarizeConfig(cwd: string): Promise<string> {
     }
   } catch (error) {
     const detail = error instanceof Error ? error.message : String(error);
-    return `TLC の設定を読み取れません: ${path}\n${detail}\n検査の範囲は未確認です。`;
+    return `Could not read the TLC configuration: ${path}\n${detail}\nThe scope of the check is unknown.`;
   }
 }

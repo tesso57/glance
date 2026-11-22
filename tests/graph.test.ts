@@ -73,8 +73,8 @@ test("projection groups selected values while retaining states and conditional e
   assert.match(mermaid, / : Run/);
   assert.match(details, /1 → 3/);
   assert.match(details, /2 → 4/);
-  assert.match(details, /連続する矢印/);
-  assert.match(details, /性質違反/);
+  assert.match(details, /Consecutive edges/);
+  assert.match(details, /violation/);
 });
 
 test("projection is stable and rejects missing variables and unsupported values", () => {

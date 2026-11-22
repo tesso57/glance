@@ -34,7 +34,7 @@ function mountOverviewDialog(data, { byId, el, link, button, graph }) {
   function sourceButton(source) {
     const ref = data.excerpts[source.file + "#" + source.line];
     const label = source.label ?? source.file.split("/").at(-1);
-    return button(label + " · " + ref.line + "行", () => {
+    return button(label + " · line " + ref.line, () => {
       const code = el("pre", undefined, "code");
       ref.snippet.split("\n").forEach((line, i) => {
         const number = ref.start + i;
@@ -43,11 +43,11 @@ function mountOverviewDialog(data, { byId, el, link, button, graph }) {
         code.append(row);
       });
       const path = "../" + ref.file.split("/").map(encodeURIComponent).join("/") + "#L" + ref.line;
-      const file = link("作業ツリーのファイルを開く", path);
+      const file = link("Open file in working tree", path);
       file.target = "_blank";
       file.rel = "noopener";
       const revision = data.sourceCommit ? " · " + data.sourceCommit.slice(0, 12) : "";
-      const context = el("p", ref.file + " · " + ref.line + " 行" + revision, "crumb");
+      const context = el("p", ref.file + " · line " + ref.line + revision, "crumb");
       open(label, [context, code, file], "source");
     }, "ref");
   }
@@ -56,15 +56,15 @@ function mountOverviewDialog(data, { byId, el, link, button, graph }) {
   if (data.charts.length && (hasComponents || data.charts.length > 1)) {
     const launch = byId(hasComponents ? "unified" : "unified-states");
     launch.hidden = false;
-    if (hasComponents) jump.add(new Option("コンポーネント", "components"));
+    if (hasComponents) jump.add(new Option("Components", "components"));
     for (const chart of data.charts) jump.add(new Option(chart.workflow + " / " + chart.title, chart.key));
     launch.onclick = () => {
       const content = [];
       if (data.charts.some(c => c.owners?.length)) {
-        content.push(el("p", "青線の丸印は、コンポーネントが担当する状態図を示します。", "expl"));
+        content.push(el("p", "Blue circles mark the state diagrams owned by each component.", "expl"));
       }
       content.push(graph(data.layouts.unified));
-      open("全体図 · " + data.charts.length + "枚の状態遷移図", content, "unified");
+      open("Overview · State diagrams: " + data.charts.length, content, "unified");
     };
     jump.onchange = () => {
       if (!jump.value) { fitFigure(); return; }

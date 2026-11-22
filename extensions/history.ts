@@ -24,7 +24,7 @@ function errno(error: unknown): string | undefined {
 
 async function directoryExists(path: string): Promise<boolean> {
   try {
-    if (!(await lstat(path)).isDirectory()) throw new Error(`履歴用のディレクトリとして扱えません: ${path}`);
+    if (!(await lstat(path)).isDirectory()) throw new Error(`Cannot use this path as a history directory: ${path}`);
     return true;
   } catch (error) {
     if (errno(error) === "ENOENT") return false;
@@ -38,14 +38,14 @@ export async function readModel(cwd: string): Promise<Model | undefined> {
   const stats = () => Promise.all(inputs.map(name => lstat(join(dir, name), { bigint: true })));
   try {
     const before = await stats();
-    if (!before.every(file => file.isFile())) throw new Error("履歴には通常ファイルの Spec.tla と Spec.cfg が必要です。");
+    if (!before.every(file => file.isFile())) throw new Error("History requires Spec.tla and Spec.cfg to be regular files.");
     const [spec, config] = await Promise.all(inputs.map(async name => {
       const file = await open(join(dir, name), constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
       try { return await file.readFile(); } finally { await file.close(); }
     }));
     const after = await stats();
     if (after.some((file, i) => file.dev !== before[i].dev || file.ino !== before[i].ino || file.ctimeNs !== before[i].ctimeNs)) {
-      throw new Error("モデルが読み取り中に変更されました。編集後に /glance save で保存できます。");
+      throw new Error("The model changed while it was being read. Run /glance save after editing.");
     }
     const hash = (data: Buffer) => createHash("sha256").update(data).digest("hex");
     return { spec, config, sha256: { "Spec.tla": hash(spec), "Spec.cfg": hash(config) } };
@@ -69,7 +69,7 @@ async function revisionIds(dir: string): Promise<string[]> {
   for (const entry of await readdir(dir, { withFileTypes: true })) {
     if (!idPattern.test(entry.name)) continue;
     if (!entry.isDirectory() || !Number.isSafeInteger(Number(entry.name.slice(1)))) {
-      throw new Error(`履歴の版を読み取れません: ${entry.name}`);
+      throw new Error(`Could not read history revision: ${entry.name}`);
     }
     ids.push(entry.name);
   }
@@ -82,7 +82,7 @@ async function readRevision(dir: string, id: string): Promise<Revision> {
   if (meta?.id !== id || typeof meta.addedAt !== "string" || !Number.isFinite(Date.parse(meta.addedAt))
       || !inputs.every(name => typeof meta.sha256?.[name] === "string" && digestPattern.test(meta.sha256[name]))
       || !(meta.workspaceHead === null || /^(?:[a-f0-9]{40}|[a-f0-9]{64})$/.test(meta.workspaceHead))) {
-    throw new Error(`履歴のメタデータを読み取れません: ${path}`);
+    throw new Error(`Could not read history metadata: ${path}`);
   }
   return meta;
 }
@@ -111,7 +111,7 @@ async function workspaceHead(cwd: string): Promise<string | null> {
 
 export async function recordModel(cwd: string, model: Model, reuseEarlier = false): Promise<Revision> {
   const parent = join(cwd, ".glance");
-  if (!await directoryExists(parent)) throw new Error(".glance が見つかりません。");
+  if (!await directoryExists(parent)) throw new Error("Could not find .glance.");
   const dir = join(parent, "history");
   await mkdir(dir, { recursive: true });
   for (;;) {
@@ -139,10 +139,10 @@ export async function recordModel(cwd: string, model: Model, reuseEarlier = fals
 }
 
 export function describeHistory(revisions: Revision[]): string {
-  if (!revisions.length) return "モデル履歴はまだありません。現在の版は /glance save で保存できます。";
+  if (!revisions.length) return "No model history yet. Run /glance save to save the current revision.";
   const rows = revisions.map((entry, index) => {
     const changed = inputs.filter(name => entry.sha256[name] !== revisions[index - 1]?.sha256[name]);
-    return `${entry.id}  ${entry.addedAt}  ${index ? "変更" : "初回"}: ${changed.join(", ")}`;
+    return `${entry.id}  ${entry.addedAt}  ${index ? "Changed" : "Initial"}: ${changed.join(", ")}`;
   });
-  return ["モデル履歴（保存日時は UTC）", ...rows.reverse()].join("\n");
+  return ["Model history (save times in UTC)", ...rows.reverse()].join("\n");
 }

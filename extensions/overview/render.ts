@@ -9,20 +9,20 @@ import { parseOverview, type Overview, type Workflow } from "./model.ts";
 
 const exec = promisify(execFile);
 const docs: [string, string][] = [
-  ["Spec.tla", "TLA+ 仕様"], ["Spec.cfg", "TLC 設定"], ["model.md", "モデルの説明"],
-  ["dependencies.md", "依存関係の根拠"], ["verification.md", "検査記録"],
+  ["Spec.tla", "TLA+ specification"], ["Spec.cfg", "TLC configuration"], ["model.md", "Model description"],
+  ["dependencies.md", "Dependency evidence"], ["verification.md", "Verification record"],
 ];
 
 function checkPath(path: string) {
   if (isAbsolute(path) || path.split("/").some(p => !p || p === "." || p === "..") || /[\\:\u0000-\u001f]/.test(path)) {
-    throw new Error(`作業領域からの相対パスを指定してください（${path}）。`);
+    throw new Error(`Specify a workspace-relative path: ${path}`);
   }
 }
 async function localFile(root: string, path: string) {
   checkPath(path);
   const file = await realpath(join(root, path));
   const rel = relative(root, file);
-  if (rel === ".." || rel.startsWith(".." + sep) || isAbsolute(rel)) throw new Error(`作業領域の外を参照しています（${path}）。`);
+  if (rel === ".." || rel.startsWith(".." + sep) || isAbsolute(rel)) throw new Error(`Path points outside the workspace: ${path}`);
   return file;
 }
 
@@ -45,7 +45,7 @@ async function resolveCharts(input: Workflow[], dir: string) {
       try {
         const diagram = readChart(await read(source.file), source.heading);
         charts.push({ ...source, ...diagram, key, workflow: flow.label });
-      } catch (error) { throw new Error(`${source.file}（${source.title}）: ${(error as Error).message}`); }
+      } catch (error) { throw new Error(`${source.file} (${source.title}): ${(error as Error).message}`); }
       keys.push(key);
       for (const owner of source.owners ?? []) involved.add(owner);
     }
@@ -82,7 +82,7 @@ async function sourceExcerpts(root: string, data: Overview) {
     const key = file + "#" + line;
     if (excerpts.has(key)) continue;
     const lines = await readLines(file);
-    if (line > lines.length) throw new Error(`根拠の行がありません（${file}:${line}）。`);
+    if (line > lines.length) throw new Error(`Evidence line does not exist: ${file}:${line}`);
     const start = Math.max(1, line - 1);
     excerpts.set(key, { file, line, start, snippet: lines.slice(start - 1, line + 3).join("\n") });
   }
@@ -105,7 +105,7 @@ export async function generateOverview(cwd: string): Promise<string> {
     input = await readFile(await localFile(dir, "overview.json"), "utf8");
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code === "ENOENT") {
-      throw new Error("入力の .glance/overview.json がありません。/glance overview init で準備できます。");
+      throw new Error("Missing .glance/overview.json. Run /glance overview init to prepare it.");
     }
     throw error;
   }

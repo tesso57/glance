@@ -35,14 +35,14 @@ test("TLC reports missing model, config and jar clearly", async () => {
   try {
     delete process.env.GLANCE_TLA2TOOLS_JAR;
     process.env.XDG_CACHE_HOME = dir;
-    assert.match((await runTlc(dir)).text, /Spec\.tla.*ありません/);
+    assert.match((await runTlc(dir)).text, /Spec\.tla.*is missing/);
     await mkdir(join(dir, ".glance"));
     await writeFile(join(dir, ".glance", "Spec.tla"), "");
-    assert.match((await runTlc(dir)).text, /Spec\.cfg.*ありません/);
+    assert.match((await runTlc(dir)).text, /Spec\.cfg.*is missing/);
     await writeFile(join(dir, ".glance", "Spec.cfg"), "");
-    assert.match((await runTlc(dir)).text, /固定 TLC JAR がありません/);
+    assert.match((await runTlc(dir)).text, /pinned TLC JAR is missing/);
     process.env.GLANCE_TLA2TOOLS_JAR = "missing.jar";
-    assert.match((await runTlc(dir)).text, /TLC JAR がありません/);
+    assert.match((await runTlc(dir)).text, /TLC JAR is missing/);
   } finally {
     if (prevJar === undefined) delete process.env.GLANCE_TLA2TOOLS_JAR; else process.env.GLANCE_TLA2TOOLS_JAR = prevJar;
     if (prevCache === undefined) delete process.env.XDG_CACHE_HOME; else process.env.XDG_CACHE_HOME = prevCache;
@@ -66,11 +66,11 @@ test("TLC output distinguishes successful checks, violations, and failures", asy
     const options = { resolveJar: async () => ({ path: join(dir, "tla2tools.jar"), source: "override" as const }) };
     await writeFile(java, '#!/bin/sh\nprintf "Model checking completed. No error has been found.\\n"\n');
     await chmod(java, 0o755);
-    assert.match((await runTlc(dir, options)).text, /TLC はエラーを検出しませんでした/);
+    assert.match((await runTlc(dir, options)).text, /TLC found no errors/);
     await writeFile(java, '#!/bin/sh\nprintf "Invariant Safe is violated.\\n"\nexit 12\n');
-    assert.match((await runTlc(dir, options)).text, /性質違反/);
+    assert.match((await runTlc(dir, options)).text, /violation/);
     await writeFile(java, '#!/bin/sh\nprintf "Successor state is not completely specified\\nThe behavior up to this point is:\\n"\nexit 1\n');
-    assert.match((await runTlc(dir, options)).text, /検査失敗または結果不明/);
+    assert.match((await runTlc(dir, options)).text, /Check failed or result unknown/);
     await writeFile(java, `#!/bin/sh
 printf 'Error: Invariant Safe is violated.\nError: The behavior up to this point is:\nState 1: <Initial predicate>\nname = "'
 printf '\\343\\201'
@@ -83,7 +83,7 @@ exit 12
     await writeFile(java, '#!/bin/sh\nprintf "%070000d\\n" 0\nprintf "Error: Invariant Safe is violated.\\nError: The behavior up to this point is:\\nState 1: <Initial predicate>\\nx = 1\\n\\n1 states generated, 1 distinct states found, 0 states left on queue.\\n"\nexit 12\n');
     const longResult = await runTlc(dir, options);
     assert.equal(longResult.trace?.property, "Safe");
-    assert.match(longResult.text, /中間の出力は省略/);
+    assert.match(longResult.text, /Intermediate output omitted/);
   } finally {
     if (prevJar === undefined) delete process.env.GLANCE_TLA2TOOLS_JAR; else process.env.GLANCE_TLA2TOOLS_JAR = prevJar;
     if (prevPath === undefined) delete process.env.PATH; else process.env.PATH = prevPath;

@@ -1,32 +1,32 @@
 {
   "schemaVersion": 1,
-  "title": "TODO リスト",
-  "description": "TODO を開始してから完了するまで。画面と TODO の関係は設計例です。",
+  "title": "To-do list",
+  "description": "A task from start to completion. The relationship between the list view and the task illustrates one possible design.",
   "components": [
-    { "id": "list", "label": "TODO 一覧", "group": "画面", "description": "一覧の各 TODO に対して開始と完了を指示する画面。" },
-    { "id": "todo", "label": "TODO", "group": "ドメイン", "description": "一つの TODO の進捗を管理する。" }
+    { "id": "list", "label": "To-do list", "group": "UI", "description": "Lets the user start and complete individual tasks." },
+    { "id": "todo", "label": "Task", "group": "Domain", "description": "Tracks the progress of one task." }
   ],
   "dependencies": [
-    { "from": "list", "to": "todo", "kind": "runtime", "label": "TODO を開始・完了する" }
+    { "from": "list", "to": "todo", "kind": "runtime", "label": "Start or complete a task" }
   ],
   "terms": [
-    { "label": "status", "description": "一つの TODO の進み具合。todo は未着手、inprogress は進行中、done は完了を表す。" }
+    { "label": "status", "description": "The progress of one task: todo means unstarted, inprogress means started, and done means complete." }
   ],
   "workflows": [
     {
-      "id": "progress", "label": "TODO の進捗", "components": ["list"],
+      "id": "progress", "label": "Task progress", "components": ["list"],
       "charts": [
-        { "title": "開始と完了", "file": "status.mmd", "owners": ["todo"], "description": "Start で作業を開始し、Complete で完了する。Done は完了後も同じ状態に留まるモデル上の操作。" }
+        { "title": "Start and complete", "file": "status.mmd", "owners": ["todo"], "description": "Start begins work and Complete finishes it. Done leaves the completed task in its terminal state." }
       ],
       "terms": ["status"],
       "evidence": [
-        { "label": "完了できる状態", "description": "Complete は進行中の TODO を完了にする。", "sources": [{ "file": ".glance/Spec.tla", "line": 7, "label": "Complete の定義" }] }
+        { "label": "Completion condition", "description": "Complete finishes a task in progress.", "sources": [{ "file": ".glance/Spec.tla", "line": 7, "label": "Definition of Complete" }] }
       ]
     }
   ],
   "verification": {
-    "summary": "同梱の Spec.cfg で TLC 2.19 が3状態を探索し、TypeOK の違反は報告されなかった。",
-    "scope": "対象は一つの TODO。状態図には status を表示する。",
-    "properties": [{ "label": "TypeOK", "description": "status は todo、inprogress、done のどれかを取る。" }]
+    "summary": "With the bundled Spec.cfg, TLC 2.19 explored three states and reported no TypeOK violations.",
+    "scope": "One task. The diagram displays status.",
+    "properties": [{ "label": "TypeOK", "description": "status is one of todo, inprogress, or done." }]
   }
 }

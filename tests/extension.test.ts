@@ -54,7 +54,7 @@ test("deps displays the project's saved dependency view, with guidance if missin
   (mock.context as { cwd: string }).cwd = cwd;
   extension(mock.pi);
   await mock.runCommand("glance", "deps");
-  assert.match(mock.notifications[0].message, /依存図はまだありません/);
+  assert.match(mock.notifications[0].message, /No dependency diagram yet/);
   await mkdir(join(cwd, ".glance"));
   const diagram = "# Dependencies\n\n```mermaid\nflowchart LR\n  Client --> Store\n```\n";
   await writeFile(join(cwd, ".glance/dependencies.md"), diagram);
@@ -68,7 +68,7 @@ test("/glance check waits until the agent is idle", async () => {
   mock.setIdle(false);
   extension(mock.pi);
   await mock.runCommand("glance", "check");
-  assert.match(mock.notifications[0].message, /処理が終わってから/);
+  assert.match(mock.notifications[0].message, /Wait for the agent to finish/);
   assert.equal(mock.messages.length, 0);
 });
 
@@ -82,7 +82,7 @@ test("check shows the configuration even when TLC cannot start", async () => {
     extension(mock.pi);
     await mock.runCommand("glance", "check");
     assert.match(String(mock.messages[0].message.content), /SimulateFailure = TRUE/);
-    assert.match(String(mock.messages[0].message.content), /他の値や条件が検査されたことは分かりません/);
+    assert.match(String(mock.messages[0].message.content), /Other values and conditions may be unexplored/);
   } finally { await rm(dir, { recursive: true, force: true }); }
 });
 
@@ -90,17 +90,17 @@ test("invalid chart arguments report usage without sending a prompt", async () =
   const mock = createMockPi();
   extension(mock.pi);
   await mock.runCommand("glance", "chart --by");
-  assert.match(mock.notifications[0].message, /使い方/);
+  assert.match(mock.notifications[0].message, /Usage/);
   assert.equal(mock.userMessages.length, 0);
 });
 
 test("glossary shows the explanation and clearly identifies missing or empty descriptions", async () => {
   const dir = await mkdtemp(join(tmpdir(), "glance-glossary-"));
   try {
-    assert.match(await readGlossary(dir), /説明はまだありません/);
+    assert.match(await readGlossary(dir), /no definitions yet/);
     await mkdir(join(dir, ".glance"));
     await writeFile(join(dir, ".glance", "glossary.md"), " \n");
-    assert.match(await readGlossary(dir), /空です/);
+    assert.match(await readGlossary(dir), /is empty/);
     await writeFile(join(dir, ".glance", "glossary.md"), "### runArtifacts\n測定値の CSV と診断レポートを図中でひとまとめにしたもの。\n");
     assert.match(await readGlossary(dir), /測定値の CSV と診断レポートを図中でひとまとめにしたもの/);
   } finally { await rm(dir, { recursive: true, force: true }); }

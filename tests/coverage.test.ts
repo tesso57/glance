@@ -16,9 +16,9 @@ PROPERTY Live
 `;
   const result = formatTlcScope(config);
   assert.ok(result.includes(config));
-  assert.match(result, /他の値や条件が検査されたことは分かりません/);
-  assert.match(result, /TLC の結果も確認/);
-  assert.doesNotMatch(result, /すべての条件を検査/);
+  assert.match(result, /Other values and conditions may be unexplored/);
+  assert.match(result, /Consult the TLC result/);
+  assert.doesNotMatch(result, /all conditions were checked/);
 });
 
 test("preserves unfamiliar syntax and safely encloses embedded code fences", () => {
@@ -32,16 +32,16 @@ test("preserves unfamiliar syntax and safely encloses embedded code fences", () 
 test("reads config, reports missing files and marks oversized snapshots", async () => {
   const dir = await mkdtemp(join(tmpdir(), "glance-scope-"));
   try {
-    assert.match(await summarizeConfig(dir), /設定を読み取れません/);
+    assert.match(await summarizeConfig(dir), /Could not read the TLC configuration/);
     await mkdir(join(dir, ".glance"));
     const path = join(dir, ".glance", "Spec.cfg");
     await writeFile(path, "INIT Init\nNEXT Next\n");
     const normal = await summarizeConfig(dir);
     assert.match(normal, /INIT Init\nNEXT Next/);
-    assert.doesNotMatch(normal, /先頭 64 KiB/);
+    assert.doesNotMatch(normal, /first 64 KiB/);
     await writeFile(path, "x".repeat(64 * 1024 + 1));
     const large = await summarizeConfig(dir);
-    assert.match(large, /先頭 64 KiB のみ表示/);
+    assert.match(large, /Showing only the first 64 KiB/);
     assert.ok(large.length < 64 * 1024 + 1024);
   } finally { await rm(dir, { recursive: true, force: true }); }
 });

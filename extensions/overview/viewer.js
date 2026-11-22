@@ -71,21 +71,21 @@
     title.append(el("h4", chart.title));
     if (chart.description) title.append(prose("p", chart.description));
     const svg = data.layouts.figures[chart.key];
-    caption.append(title, button("拡大表示", () => openChart(chart), "small"));
+    caption.append(title, button("Enlarge", () => openChart(chart), "small"));
     const canvas = el("div", undefined, "statecanvas"), image = el("img");
     image.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
-    image.alt = chart.title + "の状態遷移図";
+    image.alt = chart.title + " state diagram";
     canvas.append(image);
     const labels = new Map(chart.states.map(s => [s.id, s.label]));
-    const list = details("状態と遷移を表で見る");
+    const list = details("View states and transitions as a table");
     const boundaries = [];
-    if (chart.initial.length) boundaries.push(["開始状態", chart.initial.map(id => labels.get(id)).join(" ／ ")]);
-    if (chart.final.length) boundaries.push(["終了状態", chart.final.map(id => labels.get(id)).join(" ／ ")]);
+    if (chart.initial.length) boundaries.push(["Initial states", chart.initial.map(id => labels.get(id)).join(" / ")]);
+    if (chart.final.length) boundaries.push(["Final states", chart.final.map(id => labels.get(id)).join(" / ")]);
     const connected = new Set([...chart.initial, ...chart.final, ...chart.transitions.flatMap(e => [e.from, e.to])]);
     const isolated = chart.states.filter(s => !connected.has(s.id));
-    if (isolated.length) boundaries.push(["単独の状態", isolated.map(s => s.label).join(" ／ ")]);
+    if (isolated.length) boundaries.push(["Isolated states", isolated.map(s => s.label).join(" / ")]);
     if (boundaries.length) list.append(definitions(boundaries, el));
-    list.append(table(["操作前", "操作", "操作後"], chart.transitions.map(e => [labels.get(e.from), e.label, labels.get(e.to)])));
+    list.append(table(["Before", "Action", "After"], chart.transitions.map(e => [labels.get(e.from), e.label, labels.get(e.to)])));
     figure.append(caption, canvas, list);
     return figure;
   }
@@ -118,8 +118,8 @@
     const heading = el("span", flow.label);
     if (flow.id !== flow.label) heading.append(el("code", flow.id));
     const counts = [];
-    if (flow.charts.length) counts.push(flow.charts.length + "図");
-    if (flow.exploredStates !== undefined) counts.push(flow.exploredStates.toLocaleString("ja-JP") + " 探索状態");
+    if (flow.charts.length) counts.push("Diagrams: " + flow.charts.length);
+    if (flow.exploredStates !== undefined) counts.push("Explored states: " + flow.exploredStates.toLocaleString("en-US"));
     section.querySelector("summary").append(heading, el("small", counts.join(" · ")));
     const body = el("div", undefined, "casebody");
     if (flow.description) body.append(prose("p", flow.description));
@@ -130,17 +130,17 @@
     }
     for (const key of flow.charts) body.append(stateFigure(charts.get(key)));
     if (flow.terms?.length) {
-      const glossary = details("図の用語（" + flow.terms.length + "件）");
+      const glossary = details("Diagram glossary (" + flow.terms.length + ")");
       glossary.append(definitions(flow.terms.map(k => [k, terms.get(k)])));
       body.append(glossary);
     }
     if (flow.traces?.length) {
-      const traces = details("モデルで到達した経路（" + flow.traces.length + "件）");
+      const traces = details("Paths reached in the model (" + flow.traces.length + ")");
       for (const trace of flow.traces) traces.append(traceItem(trace));
       body.append(traces);
     }
     if (flow.evidence?.length) {
-      const evidence = details("根拠（" + flow.evidence.length + "項目）");
+      const evidence = details("Evidence (" + flow.evidence.length + ")");
       for (const fact of flow.evidence) evidence.append(evidenceItem(fact));
       body.append(evidence);
     }
@@ -149,7 +149,7 @@
   }
 
   function setupVerification(v) {
-    showSection("verification", "検査結果");
+    showSection("verification", "Verification results");
     const section = byId("verification");
     section.append(prose("p", v.summary));
     if (v.metrics?.length) {
@@ -162,12 +162,12 @@
       section.append(metrics);
     }
     if (v.properties?.length) {
-      const props = details("検査した性質");
+      const props = details("Checked properties");
       props.append(definitions(v.properties.map(p => [p.label, p.description])));
       section.append(props);
     }
     if (v.scope) {
-      const scope = details("モデルの単位と探索範囲");
+      const scope = details("Model units and exploration bounds");
       scope.append(prose("p", v.scope, "expl"));
       section.append(scope);
     }
@@ -178,19 +178,19 @@
     }
   }
 
-  document.title = data.title + " — 構成と状態遷移";
+  document.title = data.title + " — Architecture and state transitions";
   byId("project").textContent = data.title;
   byId("title").textContent = data.title;
-  byId("description").textContent = data.description ?? "構成と状態遷移";
+  byId("description").textContent = data.description ?? "Architecture and state transitions";
   byId("foot-title").textContent = data.title;
-  if (data.revision) byId("revision").append(el("span", "モデル " + data.revision));
+  if (data.revision) byId("revision").append(el("span", "Model " + data.revision));
   if (data.sourceCommit) byId("revision").append(el("code", data.sourceCommit.slice(0, 12)));
   for (const doc of data.links) byId("documents").append(link(doc.label, doc.file));
   const componentButton = mountComponentMap(data, dom, {
     openChart, openWorkflow, sourceButton, attachCamera: attachMapCamera,
   });
   if (workflows.length) {
-    showSection("workflows", "業務の状態");
+    showSection("workflows", "Workflow states");
     const sections = workflows.map(workflowSection), expand = byId("expand");
     byId("cases").append(...sections);
     if (sections.length === 1) {
@@ -198,7 +198,7 @@
       expand.hidden = true;
     } else {
       const allOpen = () => sections.every(section => section.open);
-      const updateLabel = () => { expand.textContent = allOpen() ? "すべて閉じる" : "すべて開く"; };
+      const updateLabel = () => { expand.textContent = allOpen() ? "Collapse all" : "Expand all"; };
       for (const section of sections) section.addEventListener("toggle", updateLabel);
       expand.onclick = () => {
         const open = !allOpen();
@@ -209,7 +209,7 @@
   }
   const otherTerms = [...terms].filter(([key]) => !workflows.some(w => w.terms?.includes(key)));
   if (otherTerms.length) {
-    showSection("glossary", "用語");
+    showSection("glossary", "Glossary");
     byId("glossary").append(definitions(otherTerms));
   }
   if (data.verification) setupVerification(data.verification);

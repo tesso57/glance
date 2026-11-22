@@ -1,3 +1,3 @@
-# Pi 拡張の依存関係
+# Pi extension dependencies
 
-Pi 拡張で `typebox` またはそのサブパス（`typebox/value` など）を import するときは、`package.json` の `peerDependencies` に `"typebox": "*"` を宣言する。Pi が実行時に `typebox` を提供するため、`dependencies` には追加しない。型チェックやテストに必要なバージョンは `devDependencies` に指定し、依存宣言を変更したらロックファイルも更新する。
+When a Pi extension imports `typebox` or a subpath such as `typebox/value`, declare `"typebox": "*"` in the `peerDependencies` section of `package.json`. Pi supplies `typebox` at runtime, so keep it out of `dependencies`. Specify the version needed for type checking or tests in `devDependencies`. Update the lockfile whenever you change a dependency declaration.

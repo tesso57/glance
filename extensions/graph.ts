@@ -178,17 +178,17 @@ export function projectDot(dot: string, variables: string[]): {mermaid: string; 
   }
   lines.push(...[...arrows.keys()].sort());
   const details = [
-    `表示変数: ${variables.join(", ")}`,
-    "集約した矢印は元状態の少なくとも一つに遷移があることを示し、すべての元状態で実行できるとは限りません。連続する矢印は元のモデルで実行できない経路を示す場合があります。性質違反の印はこの図には表示していません。検査結果と元状態を確認してください。",
-    "初期状態を含む集約状態でも、すべての元状態が初期状態とは限りません。",
-    "元状態:",
+    `Displayed variables: ${variables.join(", ")}`,
+    "Each grouped edge represents a transition from at least one underlying state. Other states in the group may not allow it. Consecutive edges can form a path that is impossible in the original model. Check the TLC result and underlying states for property violations.",
+    "A group containing an initial state can also contain noninitial states.",
+    "Underlying states:",
   ];
   for (const key of keys) {
     const group = groups.get(key)!;
     details.push(`${names.get(key)}:`);
-    for (const id of group.members) details.push(`  ${id}${nodes.get(id)!.initial ? " (初期状態)" : ""}: ${JSON.stringify(nodes.get(id)!.label)}`);
+    for (const id of group.members) details.push(`  ${id}${nodes.get(id)!.initial ? " (initial state)" : ""}: ${JSON.stringify(nodes.get(id)!.label)}`);
   }
-  details.push("元遷移:");
+  details.push("Underlying transitions:");
   for (const arrow of [...arrows.keys()].sort()) details.push(`${arrow.trim()}: ${[...arrows.get(arrow)!].sort().join(", ")}`);
   return {mermaid: lines.join("\n") + "\n", details: details.join("\n")};
 }

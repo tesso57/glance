@@ -12,8 +12,8 @@ test("model guidance asks for a glossary grounded in the domain and actual code"
 });
 
 test("review guidance preserves existing material and distinguishes evidence from model-checking", () => {
-  assert.match(REVIEW_GUIDANCE, /ファイルの作成、編集、削除.*行わない/);
-  assert.match(REVIEW_GUIDANCE, /ファイルと行番号/);
-  assert.match(REVIEW_GUIDANCE, /反例はモデル内の経路/);
-  assert.match(REVIEW_GUIDANCE, /実装との一致、要求の網羅性、形式証明を保証しない/);
+  assert.match(REVIEW_GUIDANCE, /without creating, editing, or deleting files/);
+  assert.match(REVIEW_GUIDANCE, /files and lines/);
+  assert.match(REVIEW_GUIDANCE, /A model trace alone cannot establish an implementation defect/);
+  assert.match(REVIEW_GUIDANCE, /does not establish implementation correspondence, complete requirements coverage, or a formal proof/);
 });

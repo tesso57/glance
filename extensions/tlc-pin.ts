@@ -22,7 +22,7 @@ export async function sha256File(path: string): Promise<string> {
 
 export async function verifyJar(path: string, expected = TLC_LOCK.sha256): Promise<void> {
   const actual = await sha256File(path);
-  if (actual !== expected) throw new Error(`TLC JAR の SHA-256 が一致しません: ${path} (期待: ${expected}, 実際: ${actual})`);
+  if (actual !== expected) throw new Error(`TLC JAR SHA-256 mismatch: ${path} (expected ${expected}, got ${actual})`);
 }
 
 export async function resolveTlcJar(cwd: string, env: NodeJS.ProcessEnv = process.env): Promise<TlcJar> {
@@ -31,7 +31,7 @@ export async function resolveTlcJar(cwd: string, env: NodeJS.ProcessEnv = proces
   try { await access(path); }
   catch (error) {
     if ((error as NodeJS.ErrnoException).code === "ENOENT") {
-      throw new Error(override ? `指定された TLC JAR がありません: ${path}` : `固定 TLC JAR がありません: ${path}。インストーラを実行してください。`);
+      throw new Error(override ? `The specified TLC JAR is missing: ${path}` : `The pinned TLC JAR is missing: ${path}. Run the installer.`);
     }
     throw error;
   }

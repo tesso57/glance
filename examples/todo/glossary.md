@@ -1,5 +1,5 @@
 ### status
 
-TODO の進み具合を、`todo`、`inprogress`、`done` の三つで表したもの。
+The progress of one task, represented by `todo`, `inprogress`, or `done`.
 
-根拠: このサンプルの `Spec.tla`。実際のアプリケーションの仕様ではありません。
+Source: `Spec.tla` in this example. The specification describes a sample design.
