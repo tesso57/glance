@@ -1,7 +1,7 @@
 -------------------------- MODULE GlanceHistory --------------------------
 EXTENDS Naturals
 
-\* recordModel in extensions/history.ts. Models represents already-read
+\* recordModel in glance/history/store.ts. Models represents already-read
 \* Spec.tla/Spec.cfg pairs, identified by their two digests.
 \* The history starts empty and changes only by recordModel. A successful
 \* directory rename is atomic. File contents and crash durability are abstracted.

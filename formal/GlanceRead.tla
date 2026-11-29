@@ -1,7 +1,7 @@
 ----------------------------- MODULE GlanceRead -----------------------------
 EXTENDS GlanceHistory, FiniteSets
 
-\* listRevisions in extensions/history.ts. One enumeration captures a subset
+\* listRevisions in glance/history/store.ts. One enumeration captures a subset
 \* of the published directories, excluding temporary directories. A save
 \* after that enumeration can only append; no external mutation is modeled.
 \* ReadSuccess represents validated metadata for the given published record.

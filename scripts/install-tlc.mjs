@@ -1,8 +1,9 @@
 import { mkdir, mkdtemp, open, link, rm } from "node:fs/promises";
-import { dirname, join, resolve } from "node:path";
-import { pathToFileURL } from "node:url";
-import { TLC_LOCK, tlcCachePath, verifyJar } from "../extensions/tlc-pin.ts";
+import { dirname, join } from "node:path";
+import { createJiti } from "jiti";
 
+const loader = createJiti(import.meta.url, { fsCache: false });
+const { TLC_LOCK, tlcCachePath, verifyJar } = await loader.import("../glance/lib/tlc/pin.ts");
 const MAX_BYTES = 50 * 1024 * 1024;
 
 export async function installPinnedTlc({ env = process.env, lock = TLC_LOCK, fetcher = fetch } = {}) {
@@ -41,7 +42,7 @@ export async function installPinnedTlc({ env = process.env, lock = TLC_LOCK, fet
   } finally { await rm(tempDir, { recursive: true, force: true }); }
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+if (import.meta.main) {
   try {
     const result = await installPinnedTlc();
     console.log(`${result.installed ? "Installed" : "Already installed"} TLC ${TLC_LOCK.version}: ${result.path}`);

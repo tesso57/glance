@@ -1,4 +1,6 @@
 /.glance/
 /.local/
+/.pi/_artifacts/
+/.pi/_artifacts-state/
 node_modules/
 *.tgz

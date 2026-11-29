@@ -17,7 +17,7 @@ From the repository root, choose a new working directory. The preparation script
 ```sh
 node benchmarks/prepare.mjs medium-go /tmp/glance-bench-medium-go
 cd /tmp/glance-bench-medium-go
-pi -e /path/to/glance/extensions/index.ts
+pi -e /path/to/glance/glance/index.ts
 ```
 
 In Pi, enter `/glance Follow the instructions in REQUEST.md`. The script copies `input/` and the task as `REQUEST.md`. It leaves the evaluator's `expected.md` in the source repository. This setup does not isolate file access. Keep the agent from reading the original `benchmarks/cases/` or evaluation results while building the model.

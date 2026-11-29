@@ -5,10 +5,10 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { performance } from "node:perf_hooks";
 import { pathToFileURL } from "node:url";
-import { listRevisions } from "../extensions/history.ts";
+import { listRevisions } from "../glance/history/store.ts";
 
 if (process.argv.length !== 3) {
-  throw new Error("Pass the path to the baseline extensions/history.ts");
+  throw new Error("Pass the path to the baseline module that exports listRevisions");
 }
 const { listRevisions: baseline } = await import(pathToFileURL(resolve(process.argv[2])).href);
 const hash = data => createHash("sha256").update(data).digest("hex");

@@ -1,7 +1,7 @@
 ----------------------- MODULE GlanceHistoryPowerLoss -----------------------
 EXTENDS GlanceHistory
 
-\* One save through recordModel in extensions/history.ts. A successful
+\* One save through recordModel in glance/history/store.ts. A successful
 \* rename publishes to the live filesystem. The writes do not request flush
 \* and there is no directory sync before the call returns.
 \* For this counterexample, allow a reboot to retain or lose the published

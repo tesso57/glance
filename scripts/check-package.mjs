@@ -1,19 +1,30 @@
 import { execFileSync } from "node:child_process";
 import { readFileSync, readdirSync } from "node:fs";
-import { join } from "node:path";
+import { posix } from "node:path";
 
 const manifest = JSON.parse(readFileSync("package.json", "utf8"));
 const packed = JSON.parse(execFileSync("npm", ["pack", "--dry-run", "--json"], { encoding: "utf8" }));
 const files = new Set(packed[0].files.map(({ path }) => path));
+const testFile = /\.(?:test|fixture)\./;
+
 function sourceFiles(dir) {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
-    const path = join(dir, entry.name);
+    if (entry.name === ".npmignore" || testFile.test(entry.name)) return [];
+    const path = posix.join(dir, entry.name);
     return entry.isDirectory() ? sourceFiles(path) : [path];
   });
 }
-const required = ["package.json", "README.md", "LICENSE", "scripts/install-tlc.mjs", "scripts/overview.mjs", ...manifest.pi.extensions.map((path) => path.replace(/^\.\//, "")), ...sourceFiles("extensions"), ...sourceFiles("skills"), ...sourceFiles("examples"), ...sourceFiles("benchmarks")];
-const missing = [...new Set(required)].filter((path) => !files.has(path));
+const required = new Set([
+  "package.json", "README.md", "LICENSE", "scripts/install-tlc.mjs", "scripts/overview.mjs",
+  ...manifest.pi.extensions.map((path) => path.replace(/^\.\//, "")),
+  ...["glance", "skills", "examples", "benchmarks"].flatMap(sourceFiles),
+]);
+const missing = [...required].filter((path) => !files.has(path));
 if (missing.length) {
   throw new Error(`Missing from npm package: ${missing.join(", ")}`);
 }
-console.log(`Package includes ${new Set(required).size} required files.`);
+const unexpected = [...files].filter(path => !required.has(path));
+if (unexpected.length) {
+  throw new Error(`Unexpected files in npm package: ${unexpected.join(", ")}`);
+}
+console.log(`Package includes ${required.size} required files.`);
